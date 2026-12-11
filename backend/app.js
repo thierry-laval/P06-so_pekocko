@@ -31,6 +31,10 @@ const userRoutes = require('./routes/user');
 // utilisation du module 'dotenv' pour masquer les informations de connexion à la base de données à l'aide de variables d'environnement
 require('dotenv').config();
 
+if (!process.env.JWT_SECRET) {
+  throw new Error('JWT_SECRET must be set in the environment');
+}
+
 // Connection à la base de données MongoDB avec la sécurité vers le fichier .env pour cacher le mot de passe
 // L'un des avantages que nous avons à utiliser Mongoose pour gérer notre base de données MongoDB est que nous pouvons implémenter des schémas de données stricts
 // qui permettent de rendre notre application plus robuste

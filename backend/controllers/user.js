@@ -69,14 +69,14 @@ exports.login = (req, res, next) => {
             userId: user._id,
             // Permet de vérifier si la requête est authentifiée
             // on va pouvoir obtenir un token encodé pour cette authentification grâce à jsonwebtoken, on va créer des tokens et les vérifier
-            token: jwt.sign( // Encode un nouveau token avec une chaine de développement temporaire
+            token: jwt.sign(
               {
                 userId: user._id
-              }, // Encodage de l'userdID nécéssaire dans le cas où une requête transmettrait un userId (ex: modification d'une sauce)
-              'RANDOM_TOKEN_SECRET', // Clé d'encodage du token qui peut être rendue plus complexe en production
-              // Argument de configuration avec une expiration au bout de 24h
+              },
+              process.env.JWT_SECRET,
               {
-                expiresIn: '24h'
+                expiresIn: '24h',
+                algorithm: 'HS256'
               }
             )
             // On encode le userID pour la création de nouveaux objets, et cela permet d'appliquer le bon userID

@@ -21,6 +21,7 @@ exports.createSauce = (req, res, next) => {
   // Création d'une instance du modèle Sauce
   const sauce = new Sauce({
     ...sauceObject,
+    userId: req.userId,
     // On modifie l'URL de l'image, on veut l'URL complète, quelque chose dynamique avec les segments de l'URL
     imageUrl: `${req.protocol}://${req.get('host')}/images/${req.file.filename}`,
     likes: 0,
@@ -46,74 +47,107 @@ exports.createSauce = (req, res, next) => {
 
 // Permet de modifier une sauce
 
-exports.modifySauce = (req, res, next) => {
-  let sauceObject = {};
-  req.file ? (
-    // Si la modification contient une image => Utilisation de l'opérateur ternaire comme structure conditionnelle.
-    Sauce.findOne({
+exports.modifySauce = async (req, res, next) => {
+  try {
+    const sauce = await Sauce.findOne({
       _id: req.params.id
-    }).then((sauce) => {
-      // On supprime l'ancienne image du serveur
-      const filename = sauce.imageUrl.split('/images/')[1]
-      fs.unlinkSync(`images/${filename}`)
-    }),
-    sauceObject = {
-      // On modifie les données et on ajoute la nouvelle image
-      ...JSON.parse(req.body.sauce),
-      imageUrl: `${req.protocol}://${req.get('host')}/images/${
-        req.file.filename
-      }`,
+    });
+    if (!sauce) {
+      return res.status(404).json({
+        error: 'Sauce non trouvée !'
+      });
     }
-  ) : ( // Opérateur ternaire équivalent à if() {} else {} => condition ? Instruction si vrai : Instruction si faux
-    // Si la modification ne contient pas de nouvelle image
-    sauceObject = {
+    if (sauce.userId !== req.userId) {
+      return res.status(403).json({
+        error: 'Accès interdit.'
+      });
+    }
+
+    const sauceObject = req.file ? JSON.parse(req.body.sauce) : {
       ...req.body
+    };
+    delete sauceObject._id;
+    delete sauceObject.userId;
+    if (req.file) {
+      sauceObject.imageUrl = `${req.protocol}://${req.get('host')}/images/${req.file.filename}`;
     }
-  )
-  Sauce.updateOne(
-      // On applique les paramètre de sauceObject
-      {
-        _id: req.params.id
-      }, {
-        ...sauceObject,
-        _id: req.params.id
-      }
-    )
-    .then(() => res.status(200).json({
+
+    const result = await Sauce.updateOne({
+      _id: req.params.id,
+      userId: req.userId
+    }, {
+      $set: sauceObject
+    });
+    if (!result.matchedCount) {
+      return res.status(403).json({
+        error: 'Accès interdit.'
+      });
+    }
+
+    if (req.file) {
+      const filename = sauce.imageUrl.split('/images/')[1];
+      return fs.unlink(`images/${filename}`, error => {
+        if (error && error.code !== 'ENOENT') {
+          return next(error);
+        }
+        return res.status(200).json({
+          message: 'Sauce modifiée !'
+        });
+      });
+    }
+
+    return res.status(200).json({
       message: 'Sauce modifiée !'
-    }))
-    .catch((error) => res.status(400).json({
+    });
+  } catch (error) {
+    return res.status(400).json({
       error
-    }))
+    });
+  }
 }
 
 // Permet de supprimer la sauce
 
-exports.deleteSauce = (req, res, next) => {
-  // Avant de suppr l'objet, on va le chercher pour obtenir l'url de l'image et supprimer le fichier image de la base
-  Sauce.findOne({
+exports.deleteSauce = async (req, res, next) => {
+  try {
+    const sauce = await Sauce.findOne({
       _id: req.params.id
-    })
-    .then(sauce => {
-      // Pour extraire ce fichier, on récupère l'url de la sauce, et on le split autour de la chaine de caractères, donc le nom du fichier
-      const filename = sauce.imageUrl.split('/images/')[1];
-      // Avec ce nom de fichier, on appelle unlink pour suppr le fichier
-      fs.unlink(`images/${filename}`, () => {
-        // On supprime le document correspondant de la base de données
-        Sauce.deleteOne({
-            _id: req.params.id
-          })
-          .then(() => res.status(200).json({
-            message: 'Sauce supprimée !'
-          }))
-          .catch(error => res.status(400).json({
-            error
-          }));
+    });
+    if (!sauce) {
+      return res.status(404).json({
+        error: 'Sauce non trouvée !'
       });
-    })
-    .catch(error => res.status(500).json({
+    }
+    if (sauce.userId !== req.userId) {
+      return res.status(403).json({
+        error: 'Accès interdit.'
+      });
+    }
+
+    const result = await Sauce.deleteOne({
+      _id: req.params.id,
+      userId: req.userId
+    });
+    if (!result.deletedCount) {
+      return res.status(403).json({
+        error: 'Accès interdit.'
+      });
+    }
+
+    const filename = sauce.imageUrl.split('/images/')[1];
+    return fs.unlink(`images/${filename}`, error => {
+      if (error && error.code !== 'ENOENT') {
+        return next(error);
+      }
+      return res.status(200).json({
+        message: 'Sauce supprimée !'
+      });
+    });
+  } catch (error) {
+    return res.status(500).json({
       error
-    }));
+    });
+  }
 };
 
 // Permet de récupérer une seule sauce, identifiée par son id depuis la base MongoDB

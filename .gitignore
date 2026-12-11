@@ -1,6 +1,11 @@
 # Dependency
 # node_modules
 
+# Backend environment variables
+/backend/.env
+/backend/.env.*
+!/backend/.env.example
+
 # IDE config
 .vscode
 
