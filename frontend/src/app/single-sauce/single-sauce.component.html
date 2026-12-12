@@ -1,19 +1,20 @@
 <mat-spinner *ngIf="loading"></mat-spinner>
-<div class="sauce-container" *ngIf="!loading">
-  <img [src]="sauce?.imageUrl" alt="">
+<p class="text-danger" *ngIf="!loading && errorMessage">{{ errorMessage }}</p>
+<div class="sauce-container" *ngIf="!loading && sauce as currentSauce">
+  <img [src]="currentSauce.imageUrl" alt="">
   <div class="sauce-info">
-    <h1 class="sauce-name">{{ sauce?.name }}</h1>
-    <p class="manufacturer">by {{ sauce?.manufacturer }}</p>
+    <h1 class="sauce-name">{{ currentSauce.name }}</h1>
+    <p class="manufacturer">by {{ currentSauce.manufacturer }}</p>
     <h3>Description</h3>
-    <p>{{ sauce.description }}</p>
+    <p>{{ currentSauce.description }}</p>
     <div class="like-buttons" *ngIf="!likePending">
       <div class="likes">
         <i [ngClass]="{ 'fas liked': liked, 'far': !liked, 'disabled': disliked }" class="like fa-thumbs-up fa-lg" (click)="onLike()"></i>
-        <span>{{ sauce.likes }}</span>
+        <span>{{ currentSauce.likes }}</span>
       </div>
       <div class="dislikes">
         <i [ngClass]="{ 'fas disliked': disliked, 'far': !disliked, 'disabled': liked }" class="dislike fa-thumbs-down fa-lg" (click)="onDislike()"></i>
-        <span>{{ sauce.dislikes }}</span>
+        <span>{{ currentSauce.dislikes }}</span>
       </div>
     </div>
     <div class="like-pending" *ngIf="likePending">
@@ -21,8 +22,8 @@
     </div>
     <div class="control-buttons">
       <button mat-raised-button (click)="onBack()">BACK</button>
-      <button mat-raised-button color="primary" (click)="onModify()" *ngIf="userId === sauce.userId">MODIFY</button>
-      <button mat-raised-button color="warn" (click)="onDelete()" *ngIf="userId === sauce.userId">DELETE</button>
+      <button mat-raised-button color="primary" (click)="onModify()" *ngIf="userId === currentSauce.userId">MODIFY</button>
+      <button mat-raised-button color="warn" (click)="onDelete()" *ngIf="userId === currentSauce.userId">DELETE</button>
     </div>
   </div>
 </div>

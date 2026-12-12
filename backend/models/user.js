@@ -2,11 +2,10 @@
 
 // Création d'un model user avec mongoose, on importe donc mongoose
 const mongoose = require('mongoose');
-require('mongoose-type-email');
+const sanitizeStringFields = require('../plugins/sanitize-string-fields');
 
 // On rajoute ce validateur comme plugin
-const uniqueValidator = require('mongoose-unique-validator'); // package qui valide l'unicité de l'email
-const sanitizerPlugin = require('mongoose-sanitizer-plugin');
+const uniqueValidator = require('mongoose-unique-validator').default; // package qui valide l'unicité de l'email
 
 // la valeur unique , avec l'élément mongoose-unique-validator passé comme plug-in,
 // s'assurera que deux utilisateurs ne peuvent partager la même adresse e-mail.
@@ -35,7 +34,7 @@ userSchema.plugin(uniqueValidator);
 
 // Plugin pour Mongoose qui purifie les champs du model avant de les enregistrer dans la base MongoDB.
 // On utilise le HTML Sanitizer de Google Caja pour effectuer cette désinfection.
-userSchema.plugin(sanitizerPlugin);
+userSchema.plugin(sanitizeStringFields);
 
 // On exporte ce schéma sous forme de modèle : le modèle s'appellera user et on lui passe le shéma de données
 module.exports = mongoose.model('User', userSchema);

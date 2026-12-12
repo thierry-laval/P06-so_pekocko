@@ -30,7 +30,7 @@ module.exports = (req, res, next) => {
   }
 
   const userId = decodedToken.userId;
-  if (typeof userId !== 'string' || (req.body.userId && req.body.userId !== userId)) {
+  if (typeof userId !== 'string' || (req.body?.userId && req.body.userId !== userId)) {
     return res.status(401).json({
       error: 'Requête non authentifiée !'
     });

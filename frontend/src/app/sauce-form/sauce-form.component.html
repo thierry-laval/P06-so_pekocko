@@ -1,32 +1,33 @@
 <mat-spinner *ngIf="loading"></mat-spinner>
-<form [formGroup]="sauceForm" *ngIf="!loading">
-  <div class="form-group">
+<p class="text-danger" role="alert" *ngIf="!loading && errorMsg">{{ errorMsg }}</p>
+<form [formGroup]="sauceForm" *ngIf="!loading && sauceForm" (ngSubmit)="onSubmit()">
+  <div class="mb-3">
     <label for="name">Name</label>
     <input type="text" class="form-control" id="name" formControlName="name">
   </div>
-  <div class="form-group">
+  <div class="mb-3">
     <label for="manufacturer">Manufacturer</label>
     <input type="text" class="form-control" id="manufacturer" formControlName="manufacturer">
   </div>
-  <div class="form-group">
+  <div class="mb-3">
     <label for="description">Description</label>
     <textarea class="form-control" id="description" rows="5" formControlName="description"></textarea>
   </div>
-  <div class="form-group">
+  <div class="mb-3">
     <input type="file" accept="image/*" #imageInput (change)="onFileAdded($event)">
-    <button mat-raised-button color="primary" (click)="imageInput.click()">ADD IMAGE</button>
+    <button type="button" mat-raised-button color="primary" (click)="imageInput.click()">ADD IMAGE</button>
     <img [src]="imagePreview" *ngIf="imagePreview" style="max-height: 100px;display:block;margin-top:10px">
   </div>
-  <div class="form-group">
+  <div class="mb-3">
     <label for="main-pepper">Main Pepper Ingredient</label>
     <input type="text" class="form-control" id="main-pepper" formControlName="mainPepper">
   </div>
-  <div class="form-group">
+  <div class="mb-3">
     <label for="heat">Heat</label>
     <div class="heat-container">
-      <input type="range" class="custom-range heat-range" min="1" max="10" id="heat" formControlName="heat">
+      <input type="range" class="form-range heat-range" min="1" max="10" id="heat" formControlName="heat">
       <input type="number" class="form-control heat-reading" formControlName="heatValue">
     </div>
   </div>
-  <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="sauceForm.invalid">SUBMIT</button>
+  <button type="submit" mat-raised-button color="primary" [disabled]="sauceForm.invalid">SUBMIT</button>
 </form>

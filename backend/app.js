@@ -5,9 +5,6 @@
 // import des modules npm - Ajout des plugins externes
 const express = require('express'); // Importation d'express => Framework basé sur node.js
 
-// Pour gérer la demande POST provenant de l'application front-end, nous devrons être capables d'extraire l'objet JSON de la demande, on importe donc body-parser
-const bodyParser = require('body-parser'); // Permet d'extraire l'objet JSON des requêtes POST
-
 // On importe mongoose pour pouvoir utiliser la base de données
 const mongoose = require('mongoose'); // Plugin Mongoose pour se connecter à la data base Mongo Db
 
@@ -19,7 +16,6 @@ const path = require('path'); // Plugin qui sert dans l'upload des images et per
 // et ajoute une protection XSS mineure et protège contre le reniflement de TYPE MIME
 // cross-site scripting, sniffing et clickjacking
 const helmet = require('helmet');
-const session = require('cookie-session');
 const nocache = require('nocache');
 
 // Déclaration des routes
@@ -38,13 +34,9 @@ if (!process.env.JWT_SECRET) {
 // Connection à la base de données MongoDB avec la sécurité vers le fichier .env pour cacher le mot de passe
 // L'un des avantages que nous avons à utiliser Mongoose pour gérer notre base de données MongoDB est que nous pouvons implémenter des schémas de données stricts
 // qui permettent de rendre notre application plus robuste
-mongoose.connect(process.env.DB_URI, {
-    useCreateIndex: true,
-    useNewUrlParser: true,
-    useUnifiedTopology: true
-  })
+mongoose.connect(process.env.DB_URI)
   .then(() => console.log('Connexion à MongoDB réussie !'))
-  .catch(() => console.log('Connexion à MongoDB échouée !'));
+  .catch((error) => console.error('Connexion à MongoDB échouée !', error.message));
 
 // Création d'une application express
 const app = express(); // L'application utilise le framework express
@@ -62,40 +54,40 @@ app.use((req, res, next) => {
   next();
 });
 
-// Options pour sécuriser les cookies
-const expiryDate = new Date(Date.now() + 3600000); // 1 heure (60 * 60 * 1000)
-app.use(session({
-  name: 'session',
-  secret: process.env.SEC_SES,
-  cookie: {
-    secure: true,
-    httpOnly: true,
-    domain: 'http://localhost:3000',
-    expires: expiryDate
-  }
-}));
-
-// Rendre la requete exploitable
-
-// Middleware qui permet de parser les requêtes envoyées par le client, on peut y accéder grâce à req.body
-app.use(bodyParser.urlencoded({
+// Parse les données des formulaires et les requêtes JSON.
+app.use(express.urlencoded({
   extended: true
 }));
 
-// On utilise une méthode body-parser pour la transformation du corps de la requête en JSON, en objet JS utilisable
-// Sachant que l'on va créer une requête post pour permettre à l'utilisateur de mettre en ligne une sauce sur la base d'un schéma créer dans Sauce.js
-// il va falloir traiter les données associées à cette requête, autrement dit d'extraire l'objet JSON de la demande en provenance du frontend : on aura recours à body-parser.
-// Il faut qu'elle soit soit formatée pour être utilisée
-
-// Transforme les données arrivant de la requête POST en un objet JSON facilement exploitable
-app.use(bodyParser.json());
+app.use(express.json());
 
 // Sécuriser Express en définissant divers en-têtes HTTP - https://www.npmjs.com/package/helmet#how-it-works
 // On utilise helmet pour plusieurs raisons notamment la mise en place du X-XSS-Protection afin d'activer le filtre de script intersites(XSS) dans les navigateurs web
-app.use(helmet());
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'same-site' }
+}));
 
 //Désactive la mise en cache du navigateur
 app.use(nocache());
+
+app.get('/', (req, res) => {
+  const databaseConnected = mongoose.connection.readyState === 1;
+  const databaseStatus = databaseConnected ? 'Connectée' : 'Déconnectée';
+
+  res.status(databaseConnected ? 200 : 503).type('html').send(`<!doctype html>
+    <html lang="fr">
+      <head><meta charset="utf-8"><title>So Pekocko — API</title></head>
+      <body>
+        <main>
+          <h1>So Pekocko — Backend</h1>
+          <p>Serveur API : opérationnel</p>
+          <p>MongoDB : ${databaseStatus}</p>
+          <p><a href="http://localhost:4200">Ouvrir le frontend</a></p>
+          <p>Les routes de l'API sont protégées par authentification.</p>
+        </main>
+      </body>
+    </html>`);
+});
 
 // Gestion de la ressource image de façon statique
 // Midleware qui permet de charger les fichiers qui sont dans le repertoire images

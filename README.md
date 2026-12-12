@@ -1,4 +1,4 @@
-# ![left 100%](https://github.com/thierry-laval/archives/blob/master/images/Logo_OpenClassrooms.png?raw=true) OpenClassrooms-Développeur Web
+# ![OpenClassrooms](https://github.com/thierry-laval/archives/blob/master/images/Logo_OpenClassrooms.png?raw=true) OpenClassrooms-Développeur Web
 
 _`Début de formation le 20/04/2020`_
 
@@ -15,91 +15,129 @@ _`Début de formation le 20/04/2020`_
 ## 📎 Projet 6 - Construire une API sécurisée pour l'application d'avis gastronomiques So Pekocko
 
 ![left 100%](Instructions/logo.jpg)
-***
 
-Le sujet du projet 6 du parcours Développeur web chez Openclassrooms porte sur le développement d'une application d’évaluation des sauces piquantes pour la marque "So Pekocko". L'objectif étant de créer un MVP permettant aux utilisateurs d’ajouter leurs sauces préférées et de liker ou disliker les sauces ajoutées par les autres utilisateurs.
+Application de démonstration pour découvrir une API REST et une interface Angular autour de sauces piquantes. Le projet comprend une liste de sauces, des comptes de démonstration, l'ajout de sauces et les votes.
 
-* 👀  &nbsp; Voir : [Le projet sur OpenClassrooms](https://openclassrooms.com/fr/projects/676/assignment "Cliquez pour voir le projet")
+## Démarrage rapide
 
-### Contexte du projet
+### Prérequis
 
-* So Pekocko est une entreprise familiale de 10 salariés.
-* Son activité principale est la création de sauces piquantes dont la composition est tenue secrète.
-* Forte de son succès, l’entreprise souhaite se développer et créer une application web, dans laquelle les utilisateurs pourront ajouter leurs sauces préférées et liker ou disliker les sauces proposées par les autres.
+- Node.js **26.15.0** (version choisie pour le projet) et npm. Angular prend aussi en charge Node **24.15+**.
+- Installer Node.js depuis [nodejs.org](https://nodejs.org/); le fichier `.nvmrc` indique la version 26.15.0.
+- MongoDB Community **8.0** installé et démarré sur cet ordinateur.
 
-#### Objectifs et Compétences évaluées
+### 1. Installer le projet
 
-***Le but est de créer le backend de l'application, le frontend étant déjà codé et fourni***
+À la racine du dépôt, exécuter :
 
-* Implémenter un modèle logique de données conformément à la réglementation
-* Stocker des données de manière sécurisée
-* Mettre en œuvre des opérations CRUD de manière sécurisée
+```sh
+npm run setup
+```
 
-##### API REST
+Cette commande crée `backend/.env` depuis le modèle s'il n'existe pas, puis installe les dépendances verrouillées du backend et du frontend.
 
-* Sécurité **OWASP** et **RGPD**
+### 2. Démarrer MongoDB
 
-***
+MongoDB est la base de données locale du projet.
 
-#### Instructions relatives à l'API
+**macOS avec Homebrew :**
 
-* [Note de cadrage](Instructions/Cadrage.pdf)
-* [Guidelines](Instructions/Guidelines.pdf)
+```sh
+brew tap mongodb/brew
+brew install mongodb-community@8.0
+brew services start mongodb-community@8.0
+```
 
-#### Contenus de ce repository
+Si MongoDB est déjà installé, seule la dernière commande est nécessaire.
 
-* Ce repo contient les deux dossiers `Frontend` et `Backend`.
-Vous pouvez cloner ce repository pour récupérer en local les deux parties Front et Back de l'application.
+Si une version récente de Homebrew bloque une formule comme « non fiable », vérifier d'abord que le dépôt `mongodb/brew` vient bien de `https://github.com/mongodb/homebrew-brew`, puis approuver avec `brew trust --formula mongodb/brew/mongodb-community@8.0` et suivre les indications de Homebrew pour ses dépendances officielles.
 
-* Si besoin, vous pouvez trouver le Frontend séparément sur [github](https://github.com/OpenClassrooms-Student-Center/dwj-projet6).
+**Linux :** installer MongoDB Community en suivant le [guide officiel](https://www.mongodb.com/docs/manual/administration/install-community/), puis démarrer le service avec `sudo systemctl start mongod`.
 
-***
+**Windows :** installer MongoDB Community depuis le [guide officiel](https://www.mongodb.com/docs/manual/administration/install-community/); le service MongoDB peut ensuite être démarré depuis l'application Services.
 
-### 🔨 &nbsp; Installation
+### 3. Charger les données de démonstration
 
-* Cloner ce projet depuis GitHub.
+```sh
+npm run seed
+```
 
-#### 💡 &nbsp; Faire tourner le Frontend
+La commande ajoute ou remet en place un compte et deux sauces fictives dans la base locale :
 
-* Ouvrir le terminal sur ce dossier et exécuter  `npm install` pour installer les dépendances.
-* Exécuter `npm install node-sass` pour installer sass.
-* Le projet a été généré avec Angular CLI version 7.0.2.
-* Démarrer ng serve (ou `npm start`) pour avoir accès au serveur de développement.
-* Rendez-vous sur `http://localhost:4200`.
-* L'application va se recharger automatiquement si vous modifiez un fichier source.
+| Champ | Valeur |
+|---|---|
+| Email | `demo@piquante.test` |
+| Mot de passe | `Demo1234` |
 
-#### 💡 &nbsp; Faire tourner le Backend
+Ce compte est uniquement destiné à la démonstration sur une machine locale.
 
-* Ouvrir le terminal sur ce dossier.
-* Pour utiliser le serveur, chargez le package nodemon : `npm install -g nodemon`.
-* Puis lancez le serveur: `nodemon server`.
+### 4. Lancer le backend et le frontend
 
-#### Pour faire court
+```sh
+npm start
+```
 
-Si les packages sont déja installés, ces commandes suffisent à démarrer les serveurs.
+Cette commande ouvre les deux serveurs dans le même terminal. Appuyer sur `Ctrl+C` pour les arrêter.
 
-* `npm start` via le terminal sur le frontend
-* `nodemon server` via le terminal sur le backend
-* Se connecter à l'url : `http://localhost:4200`
+| Partie | Adresse |
+|---|---|
+| Application | [http://localhost:4200](http://localhost:4200) |
+| Page d'état de l'API | [http://localhost:3000](http://localhost:3000) |
 
-##### 🖥 &nbsp; Connexion
+Se connecter avec le compte de démonstration ci-dessus. La page d'état de l'API indique si MongoDB est connectée.
 
-* Ouvrir [localhost:4200](http://localhost:4200/) dans votre navigateur.
-* Pour s'inscrire sur l'application, l'utilisateur doit fournir un email et un mot de passe contenant 08 caractères minimum (dont 1 majuscule, 1 minuscule, 1 chiffre, pas de symbole, espaces autorisés).
+## Commandes utiles
 
-***
+Toutes les commandes se lancent depuis la racine du dépôt :
 
-#### 📦  &nbsp; Utilisé dans ce projet
+```sh
+npm run setup     # Préparer .env et installer les dépendances
+npm run seed      # Créer ou réinitialiser le compte et les sauces de démonstration
+npm start         # Lancer l'API et l'interface
+npm test          # Lancer les tests backend et frontend
+npm run lint      # Vérifier le code frontend
+npm run build     # Construire le frontend
+```
 
-| Technologies             | et outils          |
-|:------------------------:|:------------------:|
-| Framework: Express       | Visual Studio Code |
-| Serveur: NodeJS          | Git/GitHub         |
-| Base de données: MongoDB | Mongoose           |
-| Javascript               | xXx                |
+Au premier lancement des tests frontend, installer le navigateur de test avec :
 
-* Hébergement sur MongoDB Atlas
-* Toutes les opérations de la base de données utilisent le pack Mongoose avec des schémas de données stricts.
+```sh
+npm --prefix frontend exec -- playwright install chromium
+```
+
+## Configuration locale
+
+Le fichier `backend/.env.example` est le modèle de configuration. `npm run setup` le copie vers `backend/.env` sans écraser un fichier existant. Par défaut, le backend utilise `mongodb://127.0.0.1:27017/so_pekocko`.
+
+Pour choisir un autre MongoDB, modifier `DB_URI` dans `backend/.env`. Les valeurs d'exemple pour les secrets servent uniquement à cette démonstration locale. Ne pas réutiliser cette configuration pour un vrai service ou un déploiement public.
+
+## Ce qui a été remis à jour
+
+- **Dépendances** : versions modernisées et fichiers lock synchronisés; les installations reproductibles se font avec `npm ci`.
+- **Frontend** : application migrée d'Angular 7 vers Angular 22; Sass remplace `node-sass`, et Playwright/ESLint remplacent Protractor/Karma/TSLint.
+- **Backend** : Express 5 utilise ses parseurs JSON et formulaire intégrés. Le plugin de sanitisation incompatible avec Mongoose 9 a été remplacé par un hook de modèle compatible, sans supprimer l'échappement des champs texte.
+- **Versions compatibles** : Angular 22.3.3 exige TypeScript `>=6.0 <6.1`; TypeScript 7 est donc plus récent, mais incompatible avec ce projet.
+- **Affichage des sauces** : la liste utilise directement l'Observable HTTP et le `async` pipe Angular. Cela corrige l'écran qui restait bloqué sur le chargement après la réponse de l'API.
+- **Démonstration** : MongoDB locale, compte et sauces fictifs, et une seule commande pour démarrer les deux serveurs rendent le projet immédiatement explorable.
+- **API** : la page d'accueil du backend affiche l'état du serveur et de MongoDB. Les routes de sauces continuent de demander une authentification.
+- **Tests** : les tests navigateur couvrent la connexion, la consultation, les votes, la création, la modification, la suppression et l'affichage des erreurs. Les tests backend vérifient l'authentification, les droits du propriétaire et la sanitisation.
+
+Pour voir les versions installées ou les alertes actuelles des dépendances :
+
+```sh
+npm --prefix backend outdated
+npm --prefix frontend outdated
+npm --prefix backend audit
+npm --prefix frontend audit
+```
+
+## Structure
+
+```text
+backend/     API Express et modèles MongoDB
+frontend/    Application Angular
+scripts/     Préparation locale et démarrage des deux serveurs
+```
 
 ***
 

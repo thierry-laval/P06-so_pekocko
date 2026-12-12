@@ -36,9 +36,12 @@ exports.createSauce = (req, res, next) => {
       message: 'Sauce enregistrée !'
     }))
     // On ajoute un code erreur en cas de problème
-    .catch(error => res.status(400).json({
-      error
-    }));
+    .catch(error => {
+      console.error('Failed to save sauce:', error);
+      return res.status(400).json({
+        error
+      });
+    });
   //.catch(error => {
   //res.writeHead( 400, '{"message":"Format des champs du formulaire sauce ne validant pas le middleware sauceValidation"}', {'content-type' : 'application/json'});
   //res.end('Format des champs du formulaire invalide');

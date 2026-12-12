@@ -1,5 +1,10 @@
-# Dependency
-# node_modules
+# Dependencies
+node_modules/
+
+# Generated frontend files
+/frontend/.angular/
+/frontend/dist/
+/frontend/test-results/
 
 # Backend environment variables
 /backend/.env

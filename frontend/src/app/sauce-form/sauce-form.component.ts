@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SaucesService } from '../services/sauces.service';
@@ -7,28 +7,32 @@ import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-sauce-form',
+  standalone: false,
   templateUrl: './sauce-form.component.html',
   styleUrls: ['./sauce-form.component.scss']
 })
 export class SauceFormComponent implements OnInit {
 
   sauceForm: FormGroup;
-  mode: string;
-  loading: boolean;
+  mode: 'new' | 'edit';
+  loading = true;
   sauce: Sauce;
-  errorMsg: string;
-  imagePreview: string;
+  errorMsg: string | null = null;
+  imagePreview: string | null = null;
 
   constructor(private formBuilder: FormBuilder,
               private route: ActivatedRoute,
               private router: Router,
               private sauces: SaucesService,
-              private auth: AuthService) { }
+              private auth: AuthService,
+              private changeDetector: ChangeDetectorRef) { }
 
   ngOnInit() {
     this.loading = true;
     this.route.params.subscribe(
       (params) => {
+        this.loading = true;
+        this.errorMsg = null;
         if (!params.id) {
           this.mode = 'new';
           this.initEmptyForm();
@@ -40,10 +44,13 @@ export class SauceFormComponent implements OnInit {
               this.sauce = sauce;
               this.initModifyForm(sauce);
               this.loading = false;
+              this.changeDetector.markForCheck();
             }
           ).catch(
-            (error) => {
-              this.errorMsg = JSON.stringify(error);
+            (error: { error?: { error?: unknown }; message?: string }) => {
+              this.loading = false;
+              this.errorMsg = this.getErrorMessage(error, 'Impossible de charger cette sauce.');
+              this.changeDetector.markForCheck();
             }
           );
         }
@@ -70,13 +77,13 @@ export class SauceFormComponent implements OnInit {
 
   initModifyForm(sauce: Sauce) {
     this.sauceForm = this.formBuilder.group({
-      name: [this.sauce.name, Validators.required],
-      manufacturer: [this.sauce.manufacturer, Validators.required],
-      description: [this.sauce.description, Validators.required],
-      image: [this.sauce.imageUrl, Validators.required],
-      mainPepper: [this.sauce.mainPepper, Validators.required],
-      heat: [this.sauce.heat, Validators.required],
-      heatValue: [{value: this.sauce.heat, disabled: true}]
+      name: [sauce.name, Validators.required],
+      manufacturer: [sauce.manufacturer, Validators.required],
+      description: [sauce.description, Validators.required],
+      image: [sauce.imageUrl, Validators.required],
+      mainPepper: [sauce.mainPepper, Validators.required],
+      heat: [sauce.heat, Validators.required],
+      heatValue: [{value: sauce.heat, disabled: true}]
     });
     this.sauceForm.get('heat').valueChanges.subscribe(
       (value) => {
@@ -87,7 +94,12 @@ export class SauceFormComponent implements OnInit {
   }
 
   onSubmit() {
+    if (this.sauceForm.invalid || this.loading) {
+      return;
+    }
+
     this.loading = true;
+    this.errorMsg = null;
     const newSauce = new Sauce();
     newSauce.name = this.sauceForm.get('name').value;
     newSauce.manufacturer = this.sauceForm.get('manufacturer').value;
@@ -103,10 +115,11 @@ export class SauceFormComponent implements OnInit {
           this.router.navigate(['/sauces']);
         }
       ).catch(
-        (error) => {
+        (error: { error?: { error?: unknown }; message?: string }) => {
           console.error(error);
           this.loading = false;
-          this.errorMsg = error.message;
+          this.errorMsg = this.getErrorMessage(error, 'Impossible de créer cette sauce.');
+          this.changeDetector.markForCheck();
         }
       );
     } else if (this.mode === 'edit') {
@@ -117,23 +130,37 @@ export class SauceFormComponent implements OnInit {
           this.router.navigate(['/sauces']);
         }
       ).catch(
-        (error) => {
+        (error: { error?: { error?: unknown }; message?: string }) => {
           console.error(error);
           this.loading = false;
-          this.errorMsg = error.message;
+          this.errorMsg = this.getErrorMessage(error, 'Impossible de modifier cette sauce.');
+          this.changeDetector.markForCheck();
         }
       );
     }
   }
 
   onFileAdded(event: Event) {
-    const file = (event.target as HTMLInputElement).files[0];
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) {
+      return;
+    }
+
     this.sauceForm.get('image').setValue(file);
     this.sauceForm.updateValueAndValidity();
     const reader = new FileReader();
     reader.onload = () => {
       this.imagePreview = reader.result as string;
+      this.changeDetector.markForCheck();
     };
     reader.readAsDataURL(file);
+  }
+
+  private getErrorMessage(
+    error: { error?: { error?: unknown }; message?: string },
+    fallback: string
+  ): string {
+    const apiError = error.error?.error;
+    return typeof apiError === 'string' ? apiError : error.message ?? fallback;
   }
 }

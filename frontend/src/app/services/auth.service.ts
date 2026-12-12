@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject } from 'rxjs';
 import { Router } from '@angular/router';
+import { API_URL } from './api';
 
 @Injectable({
   providedIn: 'root'
@@ -17,7 +18,7 @@ export class AuthService {
 
   createUser(email: string, password: string) {
     return new Promise((resolve, reject) => {
-      this.http.post('http://localhost:3000/api/auth/signup', {email: email, password: password}).subscribe(
+      this.http.post(`${API_URL}/auth/signup`, {email: email, password: password}).subscribe(
         (response: { message: string }) => {
           resolve(response);
         },
@@ -38,12 +39,12 @@ export class AuthService {
 
   loginUser(email: string, password) {
     return new Promise((resolve, reject) => {
-      this.http.post('http://localhost:3000/api/auth/login', {email: email, password: password}).subscribe(
+      this.http.post(`${API_URL}/auth/login`, {email: email, password: password}).subscribe(
         (response: {userId: string, token: string}) => {
           this.userId = response.userId;
           this.authToken = response.token;
           this.isAuth$.next(true);
-          resolve();
+          resolve(undefined);
         },
         (error) => {
           reject(error);

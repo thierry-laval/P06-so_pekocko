@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Sauce } from '../models/Sauce.model';
 import { SaucesService } from '../services/sauces.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -6,40 +6,47 @@ import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-single-sauce',
+  standalone: false,
   templateUrl: './single-sauce.component.html',
   styleUrls: ['./single-sauce.component.scss']
 })
 export class SingleSauceComponent implements OnInit {
 
-  loading: boolean;
-  sauce: Sauce;
+  loading = true;
+  sauce: Sauce | null = null;
   userId: string;
-  likePending: boolean;
-  liked: boolean;
-  disliked: boolean;
-  errorMessage: string;
+  likePending = false;
+  liked = false;
+  disliked = false;
+  errorMessage: string | null = null;
 
   constructor(private sauces: SaucesService,
               private route: ActivatedRoute,
               private auth: AuthService,
-              private router: Router) { }
+              private router: Router,
+              private changeDetector: ChangeDetectorRef) { }
 
   ngOnInit() {
     this.userId = this.auth.getUserId();
     this.loading = true;
     this.route.params.subscribe(
       (params) => {
+        this.loading = true;
+        this.errorMessage = null;
+        this.sauce = null;
         this.sauces.getSauceById(params.id).then(
           (sauce: Sauce) => {
             this.sauce = sauce;
             this.loading = false;
-            if (sauce.usersLiked.find(user => user === this.userId)) {
-              this.liked = true;
-            } else if (sauce.usersDisliked.find(user => user === this.userId)) {
-              this.disliked = true;
-            }
+            this.liked = sauce.usersLiked.includes(this.userId);
+            this.disliked = sauce.usersDisliked.includes(this.userId);
+            this.changeDetector.markForCheck();
           }
-        );
+        ).catch((error: { error?: { error?: string }; message?: string }) => {
+          this.loading = false;
+          this.errorMessage = error.error?.error ?? error.message ?? 'Impossible de charger cette sauce.';
+          this.changeDetector.markForCheck();
+        });
       }
     );
     this.userId = this.auth.getUserId();
@@ -59,8 +66,13 @@ export class SingleSauceComponent implements OnInit {
         } else {
           this.sauce.likes--;
         }
+        this.changeDetector.markForCheck();
       }
-    );
+    ).catch((error: { error?: { error?: string }; message?: string }) => {
+      this.likePending = false;
+      this.errorMessage = error.error?.error ?? error.message ?? 'Impossible de modifier le vote.';
+      this.changeDetector.markForCheck();
+    });
   }
 
   onDislike() {
@@ -77,8 +89,13 @@ export class SingleSauceComponent implements OnInit {
         } else {
           this.sauce.dislikes--;
         }
+        this.changeDetector.markForCheck();
       }
-    );
+    ).catch((error: { error?: { error?: string }; message?: string }) => {
+      this.likePending = false;
+      this.errorMessage = error.error?.error ?? error.message ?? 'Impossible de modifier le vote.';
+      this.changeDetector.markForCheck();
+    });
   }
 
   onBack() {
@@ -100,8 +117,9 @@ export class SingleSauceComponent implements OnInit {
     ).catch(
       (error) => {
         this.loading = false;
-        this.errorMessage = error.message;
+        this.errorMessage = error.error?.error ?? error.message ?? 'Impossible de supprimer cette sauce.';
         console.error(error);
+        this.changeDetector.markForCheck();
       }
     );
   }

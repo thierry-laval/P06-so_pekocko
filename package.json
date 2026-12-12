@@ -1,0 +1,14 @@
+{
+  "name": "so-pekocko-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local launcher for the So Pekocko frontend, API, and demo data",
+  "scripts": {
+    "setup": "node scripts/setup.js && npm ci --prefix backend && npm ci --prefix frontend",
+    "seed": "npm run seed --prefix backend",
+    "start": "node scripts/dev.js",
+    "test": "npm run test --prefix backend && npm run test --prefix frontend",
+    "lint": "npm run lint --prefix frontend",
+    "build": "npm run build --prefix frontend"
+  }
+}

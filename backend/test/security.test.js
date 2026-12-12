@@ -65,6 +65,22 @@ test('auth exposes the verified user id to route handlers', () => {
   assert.equal(req.userId, userId);
 });
 
+test('auth accepts requests without a body', () => {
+  const token = jwt.sign({ userId: 'user-123' }, process.env.JWT_SECRET, {
+    algorithm: 'HS256'
+  });
+  const response = createResponse();
+  let nextCalled = false;
+
+  auth({
+    headers: { authorization: `Bearer ${token}` }
+  }, response, () => {
+    nextCalled = true;
+  });
+
+  assert.equal(nextCalled, true);
+});
+
 test('modify and delete reject another user without writing or deleting', async () => {
   const originalFindOne = Sauce.findOne;
   const originalUpdateOne = Sauce.updateOne;
