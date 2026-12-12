@@ -12,7 +12,7 @@ _`Début de formation le 20/04/2020`_
 
 ***
 
-## 📎 Projet 6 - Construire une API sécurisée pour l'application d'avis gastronomiques So Pekocko
+## 📎 Projet 6 - Construire une API sécurisée pour l'application d'avis gastronomiques So Pekocko (Mis à jour en 2026)
 
 ![left 100%](Instructions/logo.jpg)
 
