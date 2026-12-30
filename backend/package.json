@@ -17,7 +17,7 @@
     "express": "^5.3.0",
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.13.4",
+    "mongoose": "^9.14.1",
     "mongoose-unique-validator": "^6.1.1",
     "multer": "^2.5.0",
     "nocache": "^4.0.0",
